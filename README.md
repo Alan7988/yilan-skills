@@ -1,4 +1,4 @@
-# Ezao Skills — 中文多 AI 协作实用技能包
+# Yilan Skills — Yilan OS 开源多 AI 协作技能包
 
 一套面向 **Codex / Claude Code / Antigravity / Cursor** 等 Agent 客户端的开源 Skill 合集，解决「跨 AI 记忆断层」「装了很多 Skill 互相打架」「开工前不知道费不费 Token」三个高频痛点。
 
@@ -10,7 +10,7 @@
 |---|---|---|
 | [`obsidian-memory-import`](skills/obsidian-memory-import/SKILL.md) | **跨 AI 记忆导入 Obsidian** | 把 ChatGPT / Codex / Claude / Gemini 等聊天或导出文件提炼、去重、自动脱敏后增量写入 Obsidian，并维护双链与跨 AI 共享记忆（自带 Python 原子写入助手与单测）。 |
 | [`skill-router`](skills/skill-router/SKILL.md) | **中文多 Skill 自动匹配路由** | 解决中文需求与英文 Skill 名对不上、同类 Skill 重叠打架的问题；支持热库 + 冷库（`skills-cold`）按需匹配及自定义正则规则。 |
-| [`token-budget`](skills/token-budget/SKILL.md) | **开工前 Token 预估与省额把关** | 0 Token 探测当前会话上下文大小（支持 Codex / Claude Code / Antigravity），在动工前给出 1 行消耗预估、推荐推理档位与省额建议。 |
+| [`token-budget`](skills/token-budget/SKILL.md) | **开工前 Token 预估与省额把关** | 0 Token 探测当前会话上下文大小（支持 Codex / Claude Code / Antigravity），按真实计费口径给出 1 行消耗预估、推荐推理档位与省额建议（不虚构未知平台百分比）。 |
 
 ---
 
@@ -19,14 +19,14 @@
 ### 方式 1：使用 `skills` CLI 一键安装（推荐）
 
 ```bash
-npx skills add Alan7988/ezao-skills
+npx skills add Alan7988/yilan-skills
 ```
 
 ### 方式 2：克隆仓库 + 一键脚本
 
 ```bash
-git clone https://github.com/Alan7988/ezao-skills.git
-cd ezao-skills
+git clone https://github.com/Alan7988/yilan-skills.git
+cd yilan-skills
 ```
 
 - **Windows（PowerShell）**：
@@ -66,7 +66,7 @@ cd ezao-skills
 
 ### 可选进阶配置
 - **`skill-router` 自定义别名**：在 `skills/skill-router/scripts/` 下新建 `custom-rules.json`（格式 `{"my-skill": "关键词1|关键词2"}`），即可扩展你自己的中文触发词，且不会被 Git 覆盖。
-- **`token-budget` 自定义额度文件**：设置环境变量 `TOKEN_BUDGET_QUOTA_FILE` 指向你自己的额度 JSON，即可在预估时同步显示剩余百分比。
+- **`token-budget` 自定义额度文件**：设置环境变量 `TOKEN_BUDGET_QUOTA_FILE` 指向你自己的额度 JSON，即可在预估时按原口径附注当前余量。
 
 ---
 
