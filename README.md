@@ -10,7 +10,7 @@
 |---|---|---|
 | [`obsidian-memory-import`](skills/obsidian-memory-import/SKILL.md) | **跨 AI 记忆导入 Obsidian** | 把 ChatGPT / Codex / Claude / Gemini 等聊天或导出文件提炼、去重、自动脱敏后增量写入 Obsidian，并维护双链与跨 AI 共享记忆（自带 Python 原子写入助手与单测）。 |
 | [`skill-router`](skills/skill-router/SKILL.md) | **中文多 Skill 自动匹配路由** | 解决中文需求与英文 Skill 名对不上、同类 Skill 重叠打架的问题；支持热库 + 冷库（`skills-cold`）按需匹配及自定义正则规则。 |
-| [`token-budget`](skills/token-budget/SKILL.md) | **开工前 Token 预估与省额把关** | 0 Token 探测当前会话上下文大小（支持 Codex / Claude Code / Antigravity），按真实计费口径给出 1 行消耗预估、推荐推理档位与省额建议（不虚构未知平台百分比）。 |
+| [`token-budget`](skills/token-budget/SKILL.md) | **省 Token 总控（预算 + 换模型提示 + 智能续接）** | 0 Token 探测当前模型与上下文体量（支持 Codex / Claude Code / Antigravity）：① 档位不匹配时主动提醒降档/升档；② 自动判断原地继续还是用 ≤15 行短交接卡新开会话（替代费额度的 `/compact`）；③ 按真实计费口径预估消耗。 |
 
 ---
 
@@ -61,8 +61,8 @@ cd yilan-skills
   > 把这次聊天里值得保留的决定和进度导入我的 Obsidian 记忆库。
 - **自动匹配最合适的 Skill**
   > 帮我把官网页面重做一下，别太像 AI 模板。（`skill-router` 会按你本机已装 Skill 自动选出最贴合的一个主技能）
-- **开工前预估 Token 消耗**
-  > 先帮我估一下这个重构任务费不费 Token，用什么推理档划算？
+- **省 Token、换模型提示与智能续接**
+  > 先帮我估一下这个重构任务费不费 Token，现在要不要切模型或用短交接卡开个新会话（别用 `/compact`）？
 
 ### 可选进阶配置
 - **`skill-router` 自定义别名**：在 `skills/skill-router/scripts/` 下新建 `custom-rules.json`（格式 `{"my-skill": "关键词1|关键词2"}`），即可扩展你自己的中文触发词，且不会被 Git 覆盖。

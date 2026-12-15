@@ -11,6 +11,25 @@ function safeJson(file) {
   }
 }
 
+export function classifyContext(tokens) {
+  if (!Number.isFinite(tokens) || tokens <= 0) {
+    return { level: 'unknown', advice: '未读到实时上下文，按任务体量直接估算' };
+  }
+  if (tokens >= 150000) {
+    return {
+      level: 'red',
+      advice: '上下文已超 15 万 tok：若后续还有多轮重活，避免 /compact，改为输出 ≤15 行短交接卡并新开会话',
+    };
+  }
+  if (tokens >= 100000) {
+    return {
+      level: 'yellow',
+      advice: '上下文 10~15 万 tok：同任务收尾可原地做完；若切换子任务或新阶段，建议短交接开新会话',
+    };
+  }
+  return { level: 'green', advice: '上下文较轻（<10 万 tok），继续在当前会话执行即可' };
+}
+
 function readOptionalQuotas() {
   const file = process.env.TOKEN_BUDGET_QUOTA_FILE;
   if (!file || !fs.existsSync(file)) return null;
@@ -21,6 +40,7 @@ function readOptionalQuotas() {
     out[k] = {
       remainingPct: v?.remaining_pct ?? null,
       low: Boolean(v?.low),
+      lines: Array.isArray(v?.lines) ? v.lines : [],
     };
   }
   return { syncedAt: raw.synced_at || '', quotas: out };
@@ -71,7 +91,14 @@ function readLatestAntigravityContext() {
       try {
         const o = JSON.parse(lines[i]);
         const tokens = (Number(o.input_tokens) || 0) + (Number(o.cache_read_tokens) || 0) + (Number(o.output_tokens) || 0);
-        if (tokens > 0) return { client: 'antigravity', contextTokens: tokens };
+        if (tokens > 0) {
+          return {
+            client: 'antigravity',
+            model: o.model || '',
+            contextTokens: tokens,
+            handoff: classifyContext(tokens),
+          };
+        }
       } catch {}
     }
   } catch {}
@@ -86,14 +113,32 @@ function readLatestCodexContext() {
     const latest = findNewestFile(base, (name) => /^rollout-.*\.jsonl$/.test(name), 4);
     if (!latest) return null;
     const lines = readTail(latest.file, 131072);
+    let model = '';
+    let tokens = 0;
     for (let i = lines.length - 1; i >= 0; i--) {
-      if (!lines[i].includes('token_count')) continue;
-      try {
-        const o = JSON.parse(lines[i]);
-        const lu = o?.payload?.info?.last_token_usage;
-        const tokens = Number(lu?.total_tokens) || ((Number(lu?.input_tokens) || 0) + (Number(lu?.output_tokens) || 0));
-        if (tokens > 0) return { client: 'codex', contextTokens: tokens };
-      } catch {}
+      if (!model && lines[i].includes('"model"')) {
+        try {
+          const o = JSON.parse(lines[i]);
+          model = o?.payload?.model || o?.model || '';
+        } catch {}
+      }
+      if (!tokens && lines[i].includes('token_count')) {
+        try {
+          const o = JSON.parse(lines[i]);
+          const lu = o?.payload?.info?.last_token_usage;
+          const t = Number(lu?.total_tokens) || ((Number(lu?.input_tokens) || 0) + (Number(lu?.output_tokens) || 0));
+          if (t > 0) tokens = t;
+        } catch {}
+      }
+      if (model && tokens) break;
+    }
+    if (tokens > 0) {
+      return {
+        client: 'codex',
+        model,
+        contextTokens: tokens,
+        handoff: classifyContext(tokens),
+      };
     }
   } catch {}
   return null;
@@ -111,7 +156,14 @@ function readLatestClaudeContext() {
         const o = JSON.parse(lines[i]);
         const u = o?.message?.usage || o?.usage;
         const tokens = (Number(u?.input_tokens) || 0) + (Number(u?.cache_read_input_tokens) || 0) + (Number(u?.output_tokens) || 0);
-        if (tokens > 0) return { client: 'claude-code', contextTokens: tokens };
+        if (tokens > 0) {
+          return {
+            client: 'claude-code',
+            model: o?.message?.model || o?.model || '',
+            contextTokens: tokens,
+            handoff: classifyContext(tokens),
+          };
+        }
       } catch {}
     }
   } catch {}

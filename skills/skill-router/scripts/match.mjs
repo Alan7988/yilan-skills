@@ -5,8 +5,7 @@ import { fileURLToPath } from 'node:url';
 
 const defaultRules = {
   'obsidian-memory-import': /归档.{0,6}(聊天|对话)|导入.{0,6}(记忆库|obsidian)|合并.{0,6}记忆/i,
-  'token-budget': /(估|预估|算).{0,6}(token|额度|消耗)|费不费.{0,4}(token|额度)|还能干多久|省额度|省token/i,
-  'model-handoff': /选.{0,4}模型|切换.{0,4}(模型|推理|档位)|换哪个模型|额度不足.{0,6}续接/i,
+  'token-budget': /(估|预估|算).{0,6}(token|额度|消耗)|费不费.{0,4}(token|额度)|还能干多久|省额度|省token|选.{0,4}模型|切换.{0,4}(模型|推理|档位)|换哪个模型|额度不足.{0,6}续接|压缩上下文|compact|新开.{0,4}(会话|对话)|续接|交接卡/i,
   'design-taste-frontend': /(网页|着陆页|官网|landing|前端界面).{0,8}(设计|审美|太像ai|模板感|精修|重做)/i,
   'frontend-design': /(前端|网页|页面|ui).{0,8}(视觉|配色|排版|美化)/i,
   openfilm: /film\.html|window\.film|网页视频|网页形式.{0,6}视频|动态图形|mg动画|动态解说片/i,
